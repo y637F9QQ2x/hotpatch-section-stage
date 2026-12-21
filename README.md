@@ -62,7 +62,7 @@ Output on error:
 | Code | Meaning                                        |
 |------|------------------------------------------------|
 | e1   | Could not locate image base from PEB           |
-| e2   | NtManageHotPatch failed (NTSTATUS in hex)      |
+| e2   | NtManageHotPatch failed (NTSTATUS hex always shown) |
 | e3   | Section handle returned as null                |
 | e4   | NtMapViewOfSection failed (NTSTATUS in hex)    |
 | e5   | NtQueryVirtualMemory failed (NTSTATUS in hex)  |
@@ -92,11 +92,25 @@ Shared infrastructure headers from `src/common/`:
 
 ## Supported Windows versions
 
-- Windows 11 24H2 (build 26100+), x64 only
-- The NtManageHotPatch class 10 path was introduced in the hot-patch
-  infrastructure added to Windows 11 24H2. Earlier Windows builds do not
-  have this code path and will return STATUS_INVALID_PARAMETER or
-  STATUS_NOT_SUPPORTED.
+| Build | Status |
+|-------|--------|
+| Windows 11 24H2 RTM (build 26100) | Tested, functional |
+| Windows 11 Insider Dev (build 29728+) | Broken - NtManageHotPatch returns STATUS_ACCESS_VIOLATION for all callers |
+| Earlier builds (pre-26100) | Not supported - NtManageHotPatch class 10 does not exist |
+
+x64 only.
+
+The NtManageHotPatch class 10 path was introduced in the hot-patch
+infrastructure added to Windows 11 24H2. Earlier Windows builds do not
+have this code path and will return STATUS_INVALID_PARAMETER or
+STATUS_NOT_SUPPORTED.
+
+On Dev channel builds 29728+, the kernel handler for NtManageHotPatch
+returns STATUS_ACCESS_VIOLATION (0xC0000005) for all callers regardless
+of parameters, class number, or privilege level (including SYSTEM). This
+indicates Microsoft has modified the kernel handler to block user-mode
+hot-patch management entirely on these builds. The technique is not
+recoverable through structure layout changes alone.
 
 ## OPSEC profile
 
@@ -192,7 +206,6 @@ forensics tools that compare mapped image regions against on-disk modules
   non-system processes are anomalous.
 - **No published Sigma rules** exist for NtManageHotPatch section creation
   abuse as of 2026-12.
-
 
 ## Disclaimer
 

