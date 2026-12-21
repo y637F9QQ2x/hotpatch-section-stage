@@ -1,0 +1,28 @@
+{
+  "name": "hotpatch-section-stage",
+  "version": "1.0.0",
+  "command_name": "hotpatch-section-stage",
+  "extension_author": "Kazuma Matsumoto",
+  "original_author": "Kazuma Matsumoto",
+  "repo_url": "https://github.com/y637F9QQ2x/hotpatch-section-stage",
+  "help": "Hot-patch section metadata as data staging surface",
+  "long_help": "Stage arbitrary payload data into MEM_IMAGE memory via the kernel hot-patch section creation path.\n\nUsage:\n  hotpatch-section-stage <payload_file>\n\nArguments:\n  payload_file - binary payload to stage (max 4 MB)\n\nThe BOF creates a section object through NtManageHotPatch class 10, maps it locally with PAGE_READWRITE, and writes the payload into the MEM_IMAGE view. The base address is printed on success for use by a follow-up BOF.\n\nOutput:\n  type: image\n  staged <N> bytes at 0x<addr> (view 0x<size>)\n\nRequires Windows 11 24H2 (build 26100+).",
+  "entrypoint": "go",
+  "depends_on": "coff-loader",
+  "init": "",
+  "files": [
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "path": "hotpatch_section_stage.x64.o"
+    }
+  ],
+  "arguments": [
+    {
+      "name": "payload",
+      "desc": "Binary payload data to stage into MEM_IMAGE memory",
+      "type": "file",
+      "optional": false
+    }
+  ]
+}
