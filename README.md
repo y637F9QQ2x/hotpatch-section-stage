@@ -147,8 +147,8 @@ all 26100+ builds. Test on your target build.
 
 ### Minifilter IRPs generated
 
-None. This BOF performs no file system operations. No IRP_MJ_CREATE,
-IRP_MJ_WRITE, or IRP_MJ_READ callbacks fire.
+The BOF performs no file I/O; IRP_MJ_CREATE, IRP_MJ_WRITE and IRP_MJ_READ
+do not fire.
 
 ### Kernel callbacks triggered
 
