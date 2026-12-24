@@ -72,7 +72,7 @@ If called with no arguments, the BOF prints "no args" and exits cleanly.
 ## Build
 
 Requires MinGW-w64 (x86_64-w64-mingw32-gcc). The Makefile expects the
-toolchain at `C:/msys64/mingw64/bin/`.
+x86_64-w64-mingw32-gcc on PATH.
 
 ```
 make            # build hotpatch_section_stage.x64.o
@@ -84,7 +84,7 @@ The build strips all local symbols with `objcopy --strip-unneeded`. The
 resulting object exports only `go` plus three Beacon imports
 (`BeaconDataParse`, `BeaconDataExtract`, `BeaconPrintf`).
 
-Shared infrastructure headers from `src/common/`:
+Shared infrastructure headers (in `include/`):
 
 - `resolve.h` - PEB walk + DJB2 hash module/export resolution (zero strings)
 - `spoof.h` - return address spoofing trampoline
